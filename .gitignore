@@ -1,0 +1,21 @@
+# Game files and data made from them: never commit these.
+re/GameAssembly.dll
+re/*.tsv
+re/il2cpp_ghidra.h
+re/proj/
+re/out/
+re/decomp.lock
+dump/
+*.dat
+
+# Build output
+build/
+mod/bin/
+mod/obj/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.lib
+*.exp
+__pycache__/

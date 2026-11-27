@@ -1,0 +1,3 @@
+# Feature sources (src\features\*.c) that a WL3_PUBLIC build leaves out, applied by tools/feature_list.py.
+# Each line is "<both|public|keep> <file-name glob>". This source release already leaves out every debug, test-harness,
+# auto-update and log-upload feature, so it has no rules: a public build compiles every feature source here.
