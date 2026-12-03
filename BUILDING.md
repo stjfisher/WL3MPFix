@@ -1,6 +1,6 @@
 # Building WL3MPFix from source
 
-The mod is plain C (C17), built into a single `version.dll` proxy. You don't need to build it to play: the release zip
+The mod is plain C (C17), built into a single proxy DLL. You don't need to build it to play: the release zip
 on the GitHub Releases page has the DLL. These steps are for people who want to change it.
 
 ## What you need
@@ -34,12 +34,14 @@ From a command prompt in the repository root:
 ```
 set WL3_PUBLIC=1
 set WL3_RELEASE=1
-set WL3_VERSION_STR=2.0.0
+set WL3_VERSION_STR=2.0.1
 set WL3_OUT=%CD%\build\public
 mod\build.bat
 mod\test\run_tests.bat
 ```
-- `WL3_OUT` must be outside `mod\`. The DLL is `%WL3_OUT%\bin\version.dll`.
+- `WL3_OUT` must be outside `mod\`. The DLL is `%WL3_OUT%\bin\version.dll`. Install it as `winhttp.dll` next to
+  `WL3.exe`, as the release does: it works under either name, but some Windows 11 builds never load a `version.dll`
+  placed there (`mod/src/core/proxy.c`).
 - The build refuses `CL`, `LINK` and `WL3_FEATURES` in the environment, so clear them first.
 - `WL3_VERSION_STR` is the version the log shows. Use letters, digits, `.`, `+` and `-` only.
 - The build compiles with `/W4 /WX` and fails on any warning. It ends with `Build OK`, and the tests end with

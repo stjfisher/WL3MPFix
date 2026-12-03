@@ -13,7 +13,7 @@ It also fixes a long list of base-game bugs, in co-op and in single player (see 
 optional rule changes such as "Free Respec", "Shared XP" and "Shared player turns", and adds pings: markers on the
 ground that every player sees.
 
-The mod is one file, `version.dll`, in the game folder. It changes the game's code in memory while the game runs and
+The mod is one file, `winhttp.dll`, in the game folder. It changes the game's code in memory while the game runs and
 doesn't change any of the game's own files. Apart from the game's own multiplayer connection to the other players, it
 sends nothing anywhere: it doesn't check for updates or upload anything.
 
@@ -29,9 +29,10 @@ sends nothing anywhere: it doesn't check for updates or upload anything.
 
 ## Install
 1. Close the game.
-2. Copy `version.dll`, `CollectLogs.bat` and `CollectLogs.ps1` into the Wasteland 3 folder, next to `WL3.exe`. On Steam
+2. Copy `winhttp.dll`, `CollectLogs.bat` and `CollectLogs.ps1` into the Wasteland 3 folder, next to `WL3.exe`. On Steam
    that's usually `C:\Program Files (x86)\Steam\steamapps\common\Wasteland 3\`. If the folder already has a
-   `version.dll` from another mod, the two can't be used together: replacing it removes that mod.
+   `winhttp.dll` from another mod, the two can't be used together: replacing it removes that mod. If it has a
+   `version.dll` from WL3MPFix 2.0.0, delete that (see "Update").
 3. Optional: copy `WL3MPFix.ini` there too. Without it the mod uses its defaults.
 4. Start the game the usual way.
 
@@ -47,15 +48,20 @@ While it runs, the mod writes these files next to `WL3.exe`:
 - `WL3MPFix.ini`, when you change a setting in Mod Options.
 
 ### Update
-Close the game and replace `version.dll`, `CollectLogs.bat` and `CollectLogs.ps1` with the new version's. Keep your own
+Close the game and replace `winhttp.dll`, `CollectLogs.bat` and `CollectLogs.ps1` with the new version's. Keep your own
 `WL3MPFix.ini`: the one in the download has only the defaults, and would reset your settings. Everyone you play with
 needs to update too.
+
+From 2.0.0: version 2.0.0 was `version.dll`, and 2.0.1 is `winhttp.dll` (some Windows 11 builds never load a
+`version.dll` placed next to `WL3.exe`). Delete `version.dll` from the game folder, then copy in `winhttp.dll`. If both
+are left there, only one of them runs, and `WL3MPFix.log` says which file to delete.
 
 New versions are published on this mod's GitHub Releases page, the page you downloaded this from.
 
 ### Uninstall
 Back up your save folder, `Documents\My Games\Wasteland3\Save Games`, first: three-player saves need the mod (see
-"Saves"). Then delete `version.dll` from the game folder, which turns the mod off. You can also delete
+"Saves"). Then delete `winhttp.dll` from the game folder (and `version.dll`, if 2.0.0's is still there), which turns
+the mod off. You can also delete
 `CollectLogs.bat`, `CollectLogs.ps1` and the files the mod writes (listed above).
 
 ## Settings (`WL3MPFix.ini`)
@@ -322,8 +328,9 @@ you play in three-player mode.
   report it.
 
 ## Troubleshooting
-- The mod doesn't seem to run, and there's no `WL3MPFix.log` next to `WL3.exe`: `version.dll` isn't in the folder that
-  holds `WL3.exe`, or another mod's `version.dll` has replaced it.
+- The mod doesn't seem to run, and there's no `WL3MPFix.log` next to `WL3.exe`: `winhttp.dll` isn't in the folder that
+  holds `WL3.exe`, or another mod's `winhttp.dll` has replaced it. Version 2.0.0 (`version.dll`) doesn't run at all on
+  some Windows 11 builds, which load Windows' own `version.dll` for Wasteland 3: use 2.0.1 or later.
 - The mod has turned itself off, and the log has `GameAssembly image gate FAIL: SHA256=… (… ms); unsupported image`
   and `unsupported GameAssembly image: all … features refused; the game runs without the mod`: the game's
   `GameAssembly.dll` isn't Steam 1.6.9's. The game may have been patched or come from another store, or another mod has
@@ -349,7 +356,7 @@ you play in three-player mode.
 - The log has `Unknown config key: … (ignored)` lines for the Mod Options settings: these are normal
   and can be ignored; those settings still apply.
 - The game crashes or won't start: run CollectLogs and report it (see "Reporting a problem"). To play meanwhile, move
-  `version.dll` out of the game folder.
+  `winhttp.dll` out of the game folder.
 
 ## Reporting a problem
 1. After the problem, every player double-clicks `CollectLogs.bat` in the game folder before anything else. Each start
@@ -366,8 +373,8 @@ What's in the zip:
 - the game's own `Player.log` and `Player-prev.log`;
 - the two newest crash reports in the game's crash folder, whatever their age. They include `crash.dmp`, a dump of the
   game's memory at the crash, which can hold more about you than anything else in the zip;
-- the size, date and checksum of `version.dll`, `GameAssembly.dll` and `UnityPlayer.dll`, the game folder's path and
-  your Windows version.
+- the size, date and checksum of `winhttp.dll`, `version.dll`, `GameAssembly.dll` and `UnityPlayer.dll`, the game
+  folder's path and your Windows version and build.
 
 Files over 200 MB are left out. File paths in the logs include your Windows user name. Keep all of this in mind before
 posting a zip publicly.

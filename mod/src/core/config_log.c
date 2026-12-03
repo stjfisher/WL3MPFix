@@ -20,6 +20,10 @@ void wl3_log_init(void) {
     if(!wl3_local_path(prev,L"WL3MPFix-prev.log"))adjacent(prev,L"WL3MPFix-prev.log");
     if(!MoveFileExW(path,prev,MOVEFILE_REPLACE_EXISTING))DeleteFileW(path);
 }
+/* A second copy of the mod that stays off (proxy.c) writes to the running copy's log without starting a new one. */
+void wl3_log_attach(void) {
+    if(!wl3_local_path(path,L"WL3MPFix.log"))adjacent(path,L"WL3MPFix.log");
+}
 static void emit(const char *fmt, va_list ap) {
     char msg[WL3_LOG_MESSAGE_CHARS + 1], line[1700]; SYSTEMTIME t; DWORD written;
     _vsnprintf_s(msg,sizeof(msg),_TRUNCATE,fmt,ap); GetLocalTime(&t);

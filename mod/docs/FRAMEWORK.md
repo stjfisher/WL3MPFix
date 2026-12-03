@@ -7,13 +7,17 @@ This is a native x64 C framework for the Steam Wasteland 3 build 1.6.9.420.30949
 - `src/core/framework.h`: declarations, static feature descriptors, patch/hook plans and registry API.
 - `src/core/engine.c`: signature matching, near allocation, relocation, transactions and rollback.
 - `src/core/registry.c`: MSVC `wl3$a/$m/$z` registry, dependency order, activation/fallback.
-- `src/core/proxy.c`: version.dll forwarding and the synchronous IL2CPP initialization gate.
+- `src/core/proxy.c`: version.dll and winhttp.dll forwarding, the one-copy-per-process guard and the synchronous IL2CPP
+  initialization gate. The build writes `bin\version.dll`; from 2.0.1 the release ships it as `winhttp.dll`, because
+  Windows 11 (seen on build 26300) gives `WL3.exe` a compatibility shim that loads System32's version.dll first, so a
+  version.dll beside the exe is never opened. The same file works under either name.
 - `src/core/config_log.c`: adjacent INI and log; effective player limit.
 - `src/core/il2cpp.h/.c`: small opaque-type IL2CPP bridge.
 - `src/game/fields.h`: checked scalar offset access, without the 50 MB dump header.
 - `src/features/*.c`: one self-registering feature per file, compiled by wildcard.
 - `src/patch.h/.c`: compatibility entry point for the original ammo regression tests.
-- `src/version.def`: unchanged Windows version.dll exports.
+- `src/version.def`: Windows version.dll's exports (with their ordinals), then every winhttp.dll export of Windows 10
+  22H2 and Windows 11 build 26300 (no fixed ordinals).
 - `tools/hookgen.py`: Capstone-based hook declaration generator.
 - `tools/verify_manifest.py`: audit linked declarations against decoded instructions.
 - `public_exclude.txt` and `tools/feature_list.py`: the feature sources a public or twin build leaves out, and the
@@ -53,7 +57,8 @@ The code under `#if WL3_PUBLIC` is the one part the harness can't reach through 
 
 The release checks on the finished builds, in the order `docs/HANDOVER.md` "Releases" gives:
 
-- `tools/public_check.py <dll> [--zip <zip>] [--twin <twin>]`: the DLL imports only KERNEL32 and bcrypt, doesn't hold the release update key (`wl3_au_release_key` in `src/features/autoupdate_keys.h`), and has no string outside its code sections that matches its deny list, a drive path or, with `--twin`, the name of a feature the twin marks as not public; the zip's text files don't match the deny list (drive paths are allowed there), it holds nothing but those and `version.dll`, and its `version.dll` passes the DLL checks. `--self-test` (run by `test\run_tests.bat`) checks it on synthetic images and zips.
+- `tools/public_check.py <dll> [--zip <zip>] [--twin <twin>]`: the DLL imports only KERNEL32 and bcrypt, doesn't hold the release update key (`wl3_au_release_key` in `src/features/autoupdate_keys.h`), and has no string outside its code sections that matches its deny list, a drive path or, with `--twin`, the name of a feature the twin marks as not public; the zip's text files don't match the deny list (drive paths are allowed there), it holds nothing but those and `winhttp.dll`, and its `winhttp.dll` passes the DLL checks. In the DLL, `winhttp`
+  is allowed only in the whole strings the pass-through needs (`PASS_THROUGH`). `--self-test` (run by `test\run_tests.bat`) checks it on synthetic images and zips.
 - `agents/release/compare_twin.py`: the public build's features and manifest rows are the twin's `"public"` ones.
 - `agents/release/package_public.py`: refuses when the public build's `build-source.txt` doesn't match the tree it snapshots, when the twin's differs from it (the version included), when the DLL doesn't carry the version, or when a shipped text file holds `PLACEHOLDER`; runs `compare_twin.py` and `public_check.py`; then writes the zip and the private symbols folder under temporary names of its own, checks the zip, and renames the symbols folder and then the zip into place, removing what it wrote if any step fails. The symbols folder's `BUILDINFO.txt` is the release's tracked record. `agents/release/test_package_public.py` (run by `test\run_tests.bat`) tests the write-and-clean-up part.
 - `agents/release/smoke_public.ps1`: plain launches of a public DLL (its `build-mode.txt` must say `public`, and it must not hold `--wl3-local-test`) against a `-Record` run on the twin, which also saves the twin's `test_verify --features` for the debug-name check. `Test-SmokeCase` holds the pass conditions, and `-JudgeOnly` judges saved logs again. `agents/release/smoke_fixtures.py` (run by `test\run_tests.bat`) checks the judge on a good synthetic set and one mutant per pass condition.
@@ -222,7 +227,11 @@ When a part can't be read, the line leaves it out: without `il2cpp_format_except
 
 ## Initialization timing and failure model
 
-In proxy DllMain, after loader import snapping, only UnityPlayer's resolved `GetProcAddress` IAT entry is exchanged. The original pointer must exactly equal this process's `GetProcAddress`; the exchange uses pointer-sized compare/exchange with checked protection changes. No GameAssembly code or IL2CPP runtime call occurs under the loader lock. The gate is scoped to a process that has UnityPlayer: UnityCrashHandler64 also loads local version.dll but must only forward exports and must not truncate the game log.
+In proxy DllMain, after loader import snapping, only UnityPlayer's resolved `GetProcAddress` IAT entry is exchanged. The original pointer must exactly equal this process's `GetProcAddress`; the exchange uses pointer-sized compare/exchange with checked protection changes. No GameAssembly code or IL2CPP runtime call occurs under the loader lock. The gate is scoped to a process that has UnityPlayer: UnityCrashHandler64 also loads the local proxy but must only forward exports and must not truncate the game log.
+Only one copy of the mod starts per process: one from 2.0.1 on holds the event `Local\WL3MPFix-active-<pid>`, and a
+2.0.0 copy (a `version.dll` left beside the new `winhttp.dll`) is found by its log line in a version.dll or winhttp.dll
+loaded from the same folder. A copy that finds another only forwards, and appends a line naming the file to delete to
+the running copy's log without starting a new one (`wl3_log_attach`).
 
 When Unity looks up `il2cpp_init` or `il2cpp_init_utf16`, the gate returns an ABI-compatible wrapper. Both exports return int in this game (verified native export disassembly at RVAs 0x276F90/0x276FC0). The first wrapper invocation loads config, installs features synchronously, then calls real initialization. On successful return it checks offsets and runs post-init on the same thread, before Unity gets control back. Probe fields/classes are therefore available without polling the domain too early.
 

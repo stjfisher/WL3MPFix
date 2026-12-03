@@ -68,6 +68,7 @@ void wl3_log(const char *fmt, ...);
 void wl3_debug(const char *fmt, ...);
 int wl3_debug_enabled(void);
 void wl3_log_init(void);
+void wl3_log_attach(void);
 void wl3_config_load(void);
 const wl3_config *wl3_settings(void);
 int wl3_max_players(void);

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.1
+The mod is now `winhttp.dll` instead of `version.dll`. When updating, delete `version.dll` from the game folder (see
+"Update" in the README).
+
+Fixes:
+- The mod didn't run at all on some Windows 11 builds: there was no `WL3MPFix.log` and the lobby had room for two.
+  Windows gives Wasteland 3 a compatibility fix that loads Windows' own `version.dll` before the game's, so the mod's
+  `version.dll` was never opened. That fix doesn't affect `winhttp.dll`.
+- `CollectLogs` also reports `winhttp.dll` and the Windows build number.
+
+Nothing else changed: the game changes are the same as 2.0.0's.
+
 ## 2.0.0
 The first public release. For Wasteland 3 1.6.9 on Steam.
 

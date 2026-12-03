@@ -56,7 +56,8 @@ if (Test-Path -LiteralPath $crashRoot) {
 $info = New-Object System.Collections.Generic.List[string]
 $info.Add("collected: $(Get-Date -Format o)")
 $info.Add("game folder: $game")
-foreach ($f in @('version.dll', 'GameAssembly.dll', 'UnityPlayer.dll')) {
+# The mod is winhttp.dll from 2.0.1 (version.dll before), so both names are listed: two copies show up here.
+foreach ($f in @('winhttp.dll', 'version.dll', 'GameAssembly.dll', 'UnityPlayer.dll')) {
     $p = Join-Path $game $f
     if (Test-Path -LiteralPath $p) {
         $h = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
@@ -66,6 +67,10 @@ foreach ($f in @('version.dll', 'GameAssembly.dll', 'UnityPlayer.dll')) {
     }
 }
 $info.Add("windows: $([Environment]::OSVersion.VersionString)")
+try {
+    $cv = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction Stop
+    $info.Add("windows build: $($cv.CurrentBuild).$($cv.UBR) $($cv.DisplayVersion)")
+} catch { }
 $info.Add("")
 $info.Add("files:")
 $info.AddRange($report)
